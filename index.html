@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Counting Down Until We Meet 💕</title>
+  
+  <!-- Google Fonts: Pixel font for retro-cute numbers/headers + soft rounded font for notes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --pastel-pink: #FFD6E0;
+      --pastel-pink-dark: #FFACC7;
+      --pastel-lavender: #E2D1F9;
+      --pastel-mint: #D4F5E9;
+      --pastel-butter: #FFF3B0;
+      --cocoa-text: #5C4742;
+      --cocoa-light: #8C736D;
+      --pixel-border: #7A5C58;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--cocoa-text);
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(#FFD6E0 2px, transparent 2px),
+        radial-gradient(#E2D1F9 2px, #FFF9F2 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+
+    .font-pixel {
+      font-family: 'Silkscreen', cursive;
+    }
+
+    .font-pixel-bold {
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    /* Crisp Retro Pixel Box Shadow & Border */
+    .pixel-card {
+      background: #FFFFFF;
+      border: 3px solid var(--pixel-border);
+      box-shadow: 
+        0 4px 0 var(--pixel-border),
+        inset 0 -4px 0 rgba(255, 214, 224, 0.45);
+      border-radius: 16px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pixel-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .pixel-button {
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 4px 0 var(--pixel-border);
+      border-radius: 14px;
+      transition: all 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pixel-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--pixel-border);
+    }
+
+    /* Pixel Progress Track */
+    .pixel-progress-track {
+      background: #FFF0F4;
+      border: 3px solid var(--pixel-border);
+      box-shadow: inset 0 3px 0 rgba(122, 92, 88, 0.15);
+      border-radius: 999px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .pixel-progress-fill {
+      background: repeating-linear-gradient(
+        45deg,
+        #FFACC7,
+        #FFACC7 10px,
+        #FFC4D6 10px,
+        #FFC4D6 20px
+      );
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Cute Animations */
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+
+    @keyframes bounceCharacter {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    @keyframes planeHover {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    @keyframes floatUpAndFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.8) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-60px) scale(1.15) rotate(12deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-130px) scale(0.9) rotate(-10deg);
+      }
+    }
+
+    .animate-cloud-slow {
+      animation: floatCloud 6s ease-in-out infinite;
+    }
+
+    .animate-cloud-fast {
+      animation: floatCloud 4.5s ease-in-out infinite reverse;
+    }
+
+    .animate-bounce-char {
+      animation: bounceCharacter 1.4s ease-in-out infinite;
+    }
+
+    .animate-bounce-char-delay {
+      animation: bounceCharacter 1.4s ease-in-out infinite 0.7s;
+    }
+
+    .animate-heart {
+      animation: pulseHeart 1.6s ease-in-out infinite;
+    }
+
+    .animate-plane {
+      animation: planeHover 2.2s ease-in-out infinite;
+    }
+
+    .floating-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: floatUpAndFade 1.5s ease-out forwards;
+    }
+
+    /* Pixel art crisp rendering */
+    svg.pixel-art {
+      shape-rendering: crispEdges;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF9F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFD6E0;
+      border-radius: 999px;
+      border: 2px solid #FFF9F2;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+
+  <!-- Top Controls (Settings & Audio/Theme Vibe) -->
+  <div class="w-full max-w-2xl flex justify-between items-center mb-4">
+    <div class="inline-flex items-center gap-2 bg-white/90 px-3.5 py-1.5 rounded-full border-2 border-[#7A5C58] shadow-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#FF8FAB] animate-ping"></span>
+      <span class="font-pixel text-xs tracking-wide text-[#5C4742]">LONG DISTANCE COUNTDOWN</span>
+    </div>
+
+    <button id="openSettingsBtn" aria-label="Customize Countdown" title="Customize Countdown"
+      class="pixel-button bg-[#E2D1F9] hover:bg-[#d5bef7] p-2.5 text-[#5C4742] flex items-center gap-1.5 text-xs font-pixel">
+      <!-- Pixel Gear SVG -->
+      <svg class="w-4 h-4 pixel-art" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M6 1h4v2h1l1.5-1.5 2 2L13 5v1h2v4h-2v1l1.5 1.5-2 2L11 13h-1v2H6v-2H5l-1.5 1.5-2-2L3 11v-1H1V6h2V5L1.5 3.5l2-2L5 3h1V1zm1 5v4h2V6H7z"/>
+      </svg>
+      <span class="hidden sm:inline">Customize</span>
+    </button>
+  </div>
+
+  <!-- Main Card Container -->
+  <main class="w-full max-w-2xl pixel-card p-5 sm:p-8 relative overflow-hidden">
+    
+    <!-- Decorative Pastel Corner Ribbons / Sparkles -->
+    <div class="absolute top-3 left-3 text-[#FFB3C6] opacity-70 pointer-events-none">
+      <svg class="w-6 h-6 pixel-art" viewBox="0 0 12 12" fill="currentColor">
+        <rect x="5" y="1" width="2" height="10"/>
+        <rect x="1" y="5" width="10" height="2"/>
+        <rect x="4" y="4" width="4" height="4" fill="#FFF3B0"/>
+      </svg>
+    </div>
+    <div class="absolute top-3 right-3 text-[#CDB4DB] opacity-70 pointer-events-none">
+      <svg class="w-6 h-6 pixel-art" viewBox="0 0 12 12" fill="currentColor">
+        <rect x="5" y="1" width="2" height="10"/>
+        <rect x="1" y="5" width="10" height="2"/>
+        <rect x="4" y="4" width="4" height="4" fill="#D4F5E9"/>
+      </svg>
+    </div>
+
+    <!-- Header Section -->
+    <header class="text-center mb-6 mt-1">
+      <div class="inline-block bg-[#FFD6E0]/70 px-4 py-1 rounded-full border-2 border-[#7A5C58]/30 mb-3">
+        <p id="subtitleBadge" class="text-xs sm:text-sm font-bold text-[#7A5C58] tracking-wide">
+          ✈️ Flight to Your Arms
+        </p>
+      </div>
+      
+      <h1 id="mainTitle" class="font-pixel text-xl sm:text-2xl md:text-3xl text-[#5C4742] leading-snug">
+        Until We're Together Again 💕
+      </h1>
+    </header>
+
+    <!-- Cute Pixel Art Sky & Reunion Scene -->
+    <section aria-label="Pixel art reunion animation" class="relative w-full h-44 sm:h-48 bg-gradient-to-b from-[#E8F4FF] via-[#F7ECFF] to-[#FFF5F7] rounded-2xl border-3 border-[#7A5C58] mb-6 overflow-hidden p-3 flex flex-col justify-between" style="border-width: 3px;">
+      
+      <!-- Pixel Clouds & Airplane -->
+      <div class="relative w-full h-14">
+        <!-- Left Cloud -->
+        <svg class="w-16 h-9 pixel-art animate-cloud-slow absolute top-1 left-4 text-white drop-shadow-sm" viewBox="0 0 16 9" fill="currentColor">
+          <rect x="4" y="1" width="6" height="2"/>
+          <rect x="2" y="3" width="11" height="2"/>
+          <rect x="1" y="5" width="14" height="3"/>
+        </svg>
+
+        <!-- Right Cloud -->
+        <svg class="w-14 h-8 pixel-art animate-cloud-fast absolute top-2 right-6 text-white drop-shadow-sm" viewBox="0 0 16 9" fill="currentColor">
+          <rect x="5" y="1" width="6" height="2"/>
+          <rect x="2" y="3" width="12" height="2"/>
+          <rect x="1" y="5" width="14" height="3"/>
+        </svg>
+
+        <!-- Cute Pixel Airplane Moving Across Sky -->
+        <div id="skyPlaneContainer" class="absolute top-2 transition-all duration-700 ease-out" style="left: 15%;">
+          <div class="animate-plane flex items-center gap-1">
+            <!-- Little trail hearts -->
+            <span class="text-[10px] text-[#FF8FAB] opacity-80">♥</span>
+            <!-- Pixel Airplane SVG -->
+            <svg class="w-10 h-7 pixel-art" viewBox="0 0 20 14">
+              <!-- Tail -->
+              <rect x="1" y="2" width="2" height="4" fill="#FF8FAB"/>
+              <rect x="3" y="4" width="2" height="2" fill="#FF8FAB"/>
+              <!-- Body -->
+              <rect x="2" y="6" width="14" height="3" fill="#FFFFFF"/>
+              <rect x="16" y="7" width="3" height="2" fill="#FFFFFF"/>
+              <rect x="3" y="9" width="13" height="1" fill="#D8E2DC"/>
+              <!-- Windows -->
+              <rect x="6" y="7" width="1" height="1" fill="#7A5C58"/>
+              <rect x="9" y="7" width="1" height="1" fill="#7A5C58"/>
+              <rect x="12" y="7" width="1" height="1" fill="#7A5C58"/>
+              <!-- Wing -->
+              <rect x="7" y="4" width="4" height="2" fill="#FFB3C6"/>
+              <rect x="8" y="9" width="5" height="3" fill="#FF8FAB"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ground & Two Cute Chibi Pixel Readers Moving Closer Together -->
+      <div class="relative w-full h-24 flex items-end justify-between px-3 sm:px-8 pb-1">
+        <!-- Pixel Grass Strip -->
+        <div class="absolute bottom-0 left-0 right-0 h-3 bg-[#D4F5E9] border-t-2 border-[#7A5C58]/40"></div>
+
+        <!-- Character 1 (me - Chibi Guy with beard, cream hoodie, reading a book) -->
+        <div id="charLeft" class="relative z-10 flex flex-col items-center transition-all duration-700" style="transform: translateX(0px);">
+          <span id="leftNameTag" class="text-[11px] font-pixel bg-white/95 px-2 py-0.5 rounded border border-[#7A5C58] mb-1 text-[#5C4742] shadow-2xs">me</span>
+          <div class="animate-bounce-char">
+            <!-- Detailed 20x22 Pixel Art Chibi Portrait ("me") -->
+            <svg class="w-16 h-16 sm:w-18 sm:h-18 pixel-art" viewBox="0 0 20 22">
+              <!-- Messy Dark Brown Hair -->
+              <rect x="6" y="1" width="6" height="1" fill="#3B2820"/>
+              <rect x="4" y="2" width="11" height="1" fill="#4A332A"/>
+              <rect x="3" y="3" width="13" height="2" fill="#3B2820"/>
+              <rect x="2" y="4" width="2" height="3" fill="#4A332A"/>
+              <rect x="15" y="4" width="2" height="3" fill="#4A332A"/>
+              <rect x="5" y="4" width="3" height="1" fill="#63473B"/>
+              <!-- Face (Warm Tan Skin) -->
+              <rect x="4" y="5" width="11" height="7" fill="#E8B896"/>
+              <rect x="3" y="7" width="1" height="2" fill="#D9A37E"/>
+              <rect x="15" y="7" width="1" height="2" fill="#D9A37E"/>
+              <!-- Eyebrows -->
+              <rect x="5" y="6" width="3" height="1" fill="#3B2820"/>
+              <rect x="11" y="6" width="3" height="1" fill="#3B2820"/>
+              <!-- Big Brown Eyes -->
+              <rect x="5" y="7" width="3" height="2" fill="#2E1D17"/>
+              <rect x="5" y="7" width="1" height="1" fill="#FFFFFF"/>
+              <rect x="11" y="7" width="3" height="2" fill="#2E1D17"/>
+              <rect x="11" y="7" width="1" height="1" fill="#FFFFFF"/>
+              <!-- Rosy Cheeks -->
+              <rect x="4" y="9" width="2" height="1" fill="#E68A7C"/>
+              <rect x="13" y="9" width="2" height="1" fill="#E68A7C"/>
+              <!-- Neat Beard & Mustache -->
+              <rect x="4" y="9" width="1" height="2" fill="#4A332A"/>
+              <rect x="14" y="9" width="1" height="2" fill="#4A332A"/>
+              <rect x="7" y="10" width="5" height="1" fill="#4A332A"/>
+              <rect x="8" y="11" width="3" height="1" fill="#D97B6C"/>
+              <rect x="5" y="11" width="3" height="1" fill="#4A332A"/>
+              <rect x="11" y="11" width="3" height="1" fill="#4A332A"/>
+              <rect x="6" y="12" width="7" height="1" fill="#3B2820"/>
+              <!-- Cozy Cream/Oatmeal Hoodie -->
+              <rect x="4" y="13" width="11" height="5" fill="#EFE6DD"/>
+              <rect x="3" y="14" width="2" height="4" fill="#DFD3C7"/>
+              <rect x="14" y="14" width="2" height="4" fill="#DFD3C7"/>
+              <rect x="7" y="13" width="5" height="1" fill="#C9B9A9"/>
+              <!-- Open Brown Book Held in Hands -->
+              <rect x="4" y="15" width="11" height="4" fill="#8C583A"/>
+              <rect x="5" y="14" width="4" height="1" fill="#FFFDF9"/>
+              <rect x="10" y="14" width="4" height="1" fill="#FFFDF9"/>
+              <rect x="9" y="15" width="1" height="4" fill="#633B24"/>
+              <!-- Hands holding book -->
+              <rect x="3" y="16" width="2" height="2" fill="#E8B896"/>
+              <rect x="14" y="16" width="2" height="2" fill="#E8B896"/>
+              <!-- Cross-legged Pants -->
+              <rect x="3" y="19" width="13" height="2" fill="#7D6857"/>
+              <rect x="7" y="20" width="5" height="1" fill="#5E4D3F"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center Floating Pixel Heart -->
+        <div class="relative z-10 mb-5 flex flex-col items-center">
+          <svg class="w-8 h-8 pixel-art animate-heart drop-shadow-sm" viewBox="0 0 13 12">
+            <rect x="2" y="1" width="3" height="1" fill="#FF7597"/>
+            <rect x="8" y="1" width="3" height="1" fill="#FF7597"/>
+            <rect x="1" y="2" width="5" height="2" fill="#FF7597"/>
+            <rect x="7" y="2" width="5" height="2" fill="#FF7597"/>
+            <rect x="1" y="4" width="11" height="3" fill="#FF7597"/>
+            <rect x="2" y="7" width="9" height="2" fill="#FF7597"/>
+            <rect x="4" y="9" width="5" height="1" fill="#FF7597"/>
+            <rect x="6" y="10" width="1" height="1" fill="#FF7597"/>
+            <!-- Highlight -->
+            <rect x="2" y="2" width="2" height="1" fill="#FFE5EC"/>
+            <rect x="2" y="3" width="1" height="1" fill="#FFE5EC"/>
+          </svg>
+        </div>
+
+        <!-- Character 2 (you - Chibi Girl with long wavy hair, glasses, pink hoodie, book & mug) -->
+        <div id="charRight" class="relative z-10 flex flex-col items-center transition-all duration-700" style="transform: translateX(0px);">
+          <span id="rightNameTag" class="text-[11px] font-pixel bg-white/95 px-2 py-0.5 rounded border border-[#7A5C58] mb-1 text-[#5C4742] shadow-2xs">you</span>
+          <div class="animate-bounce-char-delay">
+            <!-- Detailed 22x22 Pixel Art Chibi Portrait ("you") -->
+            <svg class="w-16 h-16 sm:w-18 sm:h-18 pixel-art" viewBox="0 0 22 22">
+              <!-- Long Flowing Wavy Dark Brown Hair (Back Layer) -->
+              <rect x="6" y="1" width="9" height="1" fill="#3D271E"/>
+              <rect x="4" y="2" width="13" height="2" fill="#4D3327"/>
+              <rect x="3" y="4" width="15" height="12" fill="#3D271E"/>
+              <rect x="2" y="7" width="2" height="10" fill="#4D3327"/>
+              <rect x="17" y="7" width="2" height="10" fill="#4D3327"/>
+              <rect x="6" y="2" width="3" height="1" fill="#6E4B3B"/>
+              <!-- Face (Warm Soft Skin) -->
+              <rect x="5" y="5" width="11" height="7" fill="#F2C6A7"/>
+              <!-- Side Bangs -->
+              <rect x="4" y="4" width="3" height="3" fill="#4D3327"/>
+              <rect x="14" y="4" width="3" height="3" fill="#4D3327"/>
+              <!-- Eyebrows -->
+              <rect x="6" y="6" width="3" height="1" fill="#3D271E"/>
+              <rect x="12" y="6" width="3" height="1" fill="#3D271E"/>
+              <!-- Big Brown Eyes -->
+              <rect x="6" y="7" width="3" height="2" fill="#2E1D17"/>
+              <rect x="6" y="7" width="1" height="1" fill="#FFFFFF"/>
+              <rect x="12" y="7" width="3" height="2" fill="#2E1D17"/>
+              <rect x="12" y="7" width="1" height="1" fill="#FFFFFF"/>
+              <!-- Thin Round Glasses Frames -->
+              <rect x="5" y="7" width="1" height="3" fill="#8C736D"/>
+              <rect x="9" y="7" width="3" height="1" fill="#8C736D"/>
+              <rect x="15" y="7" width="1" height="3" fill="#8C736D"/>
+              <rect x="6" y="9" width="3" height="1" fill="#8C736D"/>
+              <rect x="12" y="9" width="3" height="1" fill="#8C736D"/>
+              <!-- Rosy Cheeks & Sweet Smile -->
+              <rect x="5" y="10" width="2" height="1" fill="#F2949C"/>
+              <rect x="14" y="10" width="2" height="1" fill="#F2949C"/>
+              <rect x="9" y="10" width="3" height="1" fill="#C96B6B"/>
+              <!-- Pastel Blush-Pink Hoodie -->
+              <rect x="5" y="13" width="11" height="5" fill="#F7CAD0"/>
+              <rect x="4" y="14" width="2" height="4" fill="#F2B5BE"/>
+              <rect x="15" y="14" width="2" height="4" fill="#F2B5BE"/>
+              <rect x="8" y="13" width="5" height="1" fill="#E598A3"/>
+              <!-- Open Brown Book Held in Hands -->
+              <rect x="5" y="15" width="11" height="4" fill="#8C583A"/>
+              <rect x="6" y="14" width="4" height="1" fill="#FFFDF9"/>
+              <rect x="11" y="14" width="4" height="1" fill="#FFFDF9"/>
+              <rect x="10" y="15" width="1" height="4" fill="#633B24"/>
+              <!-- Hands holding book -->
+              <rect x="4" y="16" width="2" height="2" fill="#F2C6A7"/>
+              <rect x="15" y="16" width="2" height="2" fill="#F2C6A7"/>
+              <!-- Cozy Skirt/Blanket -->
+              <rect x="4" y="19" width="13" height="2" fill="#D8C2B8"/>
+              <!-- Tiny Cute Coffee Mug Beside Her -->
+              <rect x="1" y="17" width="3" height="3" fill="#FFF5EB"/>
+              <rect x="1" y="17" width="3" height="1" fill="#6F4E37"/>
+              <rect x="0" y="18" width="1" height="1" fill="#D9C3B0"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Countdown Grid (Days, Hours, Minutes, Seconds) -->
+    <section id="countdownGrid" aria-label="Time remaining" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <!-- Days -->
+      <div class="pixel-card !bg-[#FFD6E0]/55 p-4 flex flex-col items-center justify-center text-center">
+        <span id="daysVal" class="font-pixel-bold text-2xl sm:text-3xl text-[#5C4742] tracking-tight mb-2">00</span>
+        <span class="font-pixel text-xs uppercase tracking-wider text-[#7A5C58] bg-white/80 px-2.5 py-0.5 rounded-full border border-[#7A5C58]/40">Days</span>
+      </div>
+
+      <!-- Hours -->
+      <div class="pixel-card !bg-[#E2D1F9]/55 p-4 flex flex-col items-center justify-center text-center">
+        <span id="hoursVal" class="font-pixel-bold text-2xl sm:text-3xl text-[#5C4742] tracking-tight mb-2">00</span>
+        <span class="font-pixel text-xs uppercase tracking-wider text-[#7A5C58] bg-white/80 px-2.5 py-0.5 rounded-full border border-[#7A5C58]/40">Hours</span>
+      </div>
+
+      <!-- Minutes -->
+      <div class="pixel-card !bg-[#D4F5E9]/65 p-4 flex flex-col items-center justify-center text-center">
+        <span id="minutesVal" class="font-pixel-bold text-2xl sm:text-3xl text-[#5C4742] tracking-tight mb-2">00</span>
+        <span class="font-pixel text-xs uppercase tracking-wider text-[#7A5C58] bg-white/80 px-2.5 py-0.5 rounded-full border border-[#7A5C58]/40">Minutes</span>
+      </div>
+
+      <!-- Seconds -->
+      <div class="pixel-card !bg-[#FFF3B0]/70 p-4 flex flex-col items-center justify-center text-center">
+        <span id="secondsVal" class="font-pixel-bold text-2xl sm:text-3xl text-[#5C4742] tracking-tight mb-2">00</span>
+        <span class="font-pixel text-xs uppercase tracking-wider text-[#7A5C58] bg-white/80 px-2.5 py-0.5 rounded-full border border-[#7A5C58]/40">Seconds</span>
+      </div>
+    </section>
+
+    <!-- Celebration Banner (Hidden until countdown hits 0) -->
+    <section id="celebrationBanner" class="hidden mb-6 p-6 rounded-2xl bg-gradient-to-r from-[#FFD6E0] via-[#FFF3B0] to-[#D4F5E9] border-3 border-[#7A5C58] text-center" style="border-width: 3px;">
+      <h2 class="font-pixel text-xl sm:text-2xl text-[#5C4742] mb-2">🎉 WE'RE FINALLY TOGETHER! 💖</h2>
+      <p class="text-sm sm:text-base font-bold text-[#7A5C58]">
+        The wait is over! Welcome home to each other's arms! ✨
+      </p>
+    </section>
+
+    <!-- Reunion Progress Bar -->
+    <section class="mb-6">
+      <div class="flex justify-between items-center text-xs font-pixel text-[#7A5C58] mb-2">
+        <span>Journey Progress</span>
+        <span id="progressPercent">0.0%</span>
+      </div>
+      <div class="pixel-progress-track h-5 w-full p-0.5">
+        <div id="progressFill" class="pixel-progress-fill h-full relative" style="width: 10%;">
+          <!-- Tiny Heart Marker at Tip of Progress Bar -->
+          <span class="absolute -right-2.5 -top-2 text-base select-none drop-shadow-sm">💖</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Love Note & Send Heart Section -->
+    <section class="bg-[#FFF9F2] border-2 border-dashed border-[#D4A3A9] rounded-2xl p-4 text-center">
+      <p id="loveNoteText" class="text-sm sm:text-base font-semibold text-[#5C4742] italic mb-3 min-h-[2.5rem] flex items-center justify-center">
+        "Every second that ticks by brings me one step closer to holding your hand."
+      </p>
+      
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="sendHeartBtn" class="pixel-button bg-[#FFD6E0] hover:bg-[#ffc2d1] px-4 py-2 text-xs sm:text-sm font-pixel text-[#5C4742] flex items-center gap-2">
+          <span>Send a Virtual Hug</span>
+          <span>💌</span>
+        </button>
+
+        <button id="nextNoteBtn" class="pixel-button bg-[#D4F5E9] hover:bg-[#bfeede] px-3.5 py-2 text-xs sm:text-sm font-pixel text-[#5C4742]">
+          New Note ✨
+        </button>
+      </div>
+      
+      <p id="hugCounterText" class="text-[11px] font-semibold text-[#9E8680] mt-2.5">
+        Virtual hugs sent: <span id="hugCount">0</span> 💕
+      </p>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="mt-5 text-center text-xs text-[#8C736D] font-medium">
+    Made with love for our reunion 🌷
+  </footer>
+
+  <!-- Customize Modal (Hidden by default) -->
+  <div id="settingsModal" class="fixed inset-0 bg-[#5C4742]/40 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="pixel-card w-full max-w-md p-6 relative animate-fadeIn">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="font-pixel text-lg text-[#5C4742]">Customize Timer ✨</h2>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-[#FFD6E0] border-2 border-[#7A5C58] font-pixel text-sm flex items-center justify-center hover:bg-[#ffbfd0]">
+          ✕
+        </button>
+      </div>
+
+      <form id="settingsForm" class="space-y-4 text-sm">
+        <div>
+          <label class="block font-bold text-[#5C4742] mb-1">Header Title</label>
+          <input type="text" id="inputTitle" maxlength="45"
+            class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#5C4742] mb-1">Left Character Name</label>
+            <input type="text" id="inputLeftName" maxlength="12"
+              class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#5C4742] mb-1">Right Character Name</label>
+            <input type="text" id="inputRightName" maxlength="12"
+              class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#5C4742] mb-1">Arrival Date & Time (GMT+5)</label>
+          <input type="datetime-local" id="inputDateTime"
+            class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button type="button" id="resetDefaultBtn"
+            class="pixel-button bg-[#FFF3B0] hover:bg-[#ffec8a] px-3 py-2 text-xs font-pixel text-[#5C4742]">
+            Reset Default
+          </button>
+          <button type="submit"
+            class="pixel-button bg-[#D4F5E9] hover:bg-[#b8edd9] px-5 py-2 text-xs font-pixel text-[#5C4742]">
+            Save Changes 💖
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Default configuration targeting:
+     * March 1, 2027 at 04:45:00 AM GMT+5
+     */
+    const DEFAULT_CONFIG = {
+      title: "Until We're Together Again 💕",
+      leftName: "me",
+      rightName: "you",
+      // ISO string with +05:00 offset for exact GMT+5 calculation
+      targetIso: "2027-03-01T04:45:00+05:00",
+      // Reference start point so the progress bar shows meaningful progress
+      startIso: "2026-12-01T00:00:00+05:00"
+    };
+
+    const LOVE_NOTES = [
+      "\"Every second that ticks by brings me one step closer to holding your hand.\"",
+      "\"Distance means so little when someone means so much. Can't wait to see your smile!\"",
+      "\"Counting down every heartbeat until I finally get to hug you! ✈️\"",
+      "\"Soon there won't be a screen between us, just the warmest hug ever. 🤗\"",
+      "\"Same sky, same stars, and very soon, the exact same place. 💕\"",
+      "\"Packing all my love and excitement for our next chapter together! ✨\""
+    ];
+
+    let config = loadConfig();
+    let currentNoteIndex = 0;
+    let hugCount = parseInt(localStorage.getItem('reunion_hug_count') || '0', 10);
+    let hasCelebrated = false;
+
+    // DOM Elements
+    const daysEl = document.getElementById('daysVal');
+    const hoursEl = document.getElementById('hoursVal');
+    const minutesEl = document.getElementById('minutesVal');
+    const secondsEl = document.getElementById('secondsVal');
+    const mainTitleEl = document.getElementById('mainTitle');
+    const leftNameTagEl = document.getElementById('leftNameTag');
+    const rightNameTagEl = document.getElementById('rightNameTag');
+    const progressFillEl = document.getElementById('progressFill');
+    const progressPercentEl = document.getElementById('progressPercent');
+    const skyPlaneEl = document.getElementById('skyPlaneContainer');
+    const charLeftEl = document.getElementById('charLeft');
+    const charRightEl = document.getElementById('charRight');
+    const countdownGridEl = document.getElementById('countdownGrid');
+    const celebrationBannerEl = document.getElementById('celebrationBanner');
+    const loveNoteTextEl = document.getElementById('loveNoteText');
+    const hugCountEl = document.getElementById('hugCount');
+
+    // Load saved settings from localStorage or fall back to defaults
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem('reunion_timer_config_v2');
+        if (saved) {
+          return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn("Could not read localStorage, using default settings.");
+      }
+      return { ...DEFAULT_CONFIG };
+    }
+
+    function saveConfig(newConfig) {
+      config = newConfig;
+      try {
+        localStorage.setItem('reunion_timer_config_v2', JSON.stringify(config));
+      } catch (e) {
+        console.warn("Could not save to localStorage.");
+      }
+      applyConfigToUI();
+      updateTimer();
+    }
+
+    function applyConfigToUI() {
+      mainTitleEl.textContent = config.title;
+      leftNameTagEl.textContent = config.leftName || "me";
+      rightNameTagEl.textContent = config.rightName || "you";
+      hugCountEl.textContent = hugCount;
+    }
+
+    function padZero(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      const targetTime = new Date(config.targetIso).getTime();
+      const startTime = new Date(config.startIso).getTime();
+      const diff = targetTime - now;
+
+      if (diff <= 0) {
+        // Countdown Complete!
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        
+        progressFillEl.style.width = "100%";
+        progressPercentEl.textContent = "100%";
+        skyPlaneEl.style.left = "75%";
+        
+        // Bring characters right next to each other
+        charLeftEl.style.transform = "translateX(28px)";
+        charRightEl.style.transform = "translateX(-28px)";
+        
+        celebrationBannerEl.classList.remove('hidden');
+        if (!hasCelebrated) {
+          hasCelebrated = true;
+          burstHearts(24);
+        }
+        return;
+      }
+
+      celebrationBannerEl.classList.add('hidden');
+      hasCelebrated = false;
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      daysEl.textContent = days >= 100 ? String(days) : padZero(days);
+      hoursEl.textContent = padZero(hours);
+      minutesEl.textContent = padZero(minutes);
+      secondsEl.textContent = padZero(seconds);
+
+      // Calculate journey progress percentage
+      const totalSpan = Math.max(targetTime - startTime, 1);
+      const elapsed = Math.max(now - startTime, 0);
+      const rawRatio = Math.min(Math.max(elapsed / totalSpan, 0.04), 0.99);
+      const pct = (rawRatio * 100).toFixed(1);
+
+      progressFillEl.style.width = `${pct}%`;
+      progressPercentEl.textContent = `${pct}%`;
+
+      // Move airplane across sky (from 10% to 75% based on progress)
+      const planeLeft = 10 + (rawRatio * 65);
+      skyPlaneEl.style.left = `${planeLeft}%`;
+
+      // Move the two cute characters closer as countdown progresses (up to 24px inward each)
+      const maxShift = window.innerWidth < 480 ? 14 : 26;
+      const shift = Math.round(rawRatio * maxShift);
+      charLeftEl.style.transform = `translateX(${shift}px)`;
+      charRightEl.style.transform = `translateX(-${shift}px)`;
+    }
+
+    // Spawn floating pixel hearts / cute emojis
+    function burstHearts(count = 8, originX = null, originY = null) {
+      const icons = ['💖', '💕', '🌸', '✨', '💌', '🍓'];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'floating-particle text-lg sm:text-xl select-none';
+          el.textContent = icons[Math.floor(Math.random() * icons.length)];
+          
+          const x = originX !== null 
+            ? originX + (Math.random() * 100 - 50)
+            : window.innerWidth * (0.2 + Math.random() * 0.6);
+          const y = originY !== null
+            ? originY + (Math.random() * 30 - 15)
+            : window.innerHeight * (0.5 + Math.random() * 0.3);
+
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          document.body.appendChild(el);
+
+          setTimeout(() => {
+            el.remove();
+          }, 1500);
+        }, i * 65);
+      }
+    }
+
+    // Interactive Buttons
+    document.getElementById('sendHeartBtn').addEventListener('click', (e) => {
+      hugCount += 1;
+      hugCountEl.textContent = hugCount;
+      try {
+        localStorage.setItem('reunion_hug_count', String(hugCount));
+      } catch (err) {}
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      burstHearts(10, rect.left + rect.width / 2, rect.top);
+    });
+
+    document.getElementById('nextNoteBtn').addEventListener('click', () => {
+      currentNoteIndex = (currentNoteIndex + 1) % LOVE_NOTES.length;
+      loveNoteTextEl.style.opacity = '0';
+      setTimeout(() => {
+        loveNoteTextEl.textContent = LOVE_NOTES[currentNoteIndex];
+        loveNoteTextEl.style.opacity = '1';
+      }, 150);
+    });
+    loveNoteTextEl.style.transition = 'opacity 0.2s ease';
+
+    // Settings Modal Logic
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const settingsForm = document.getElementById('settingsForm');
+    const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+
+    openSettingsBtn.addEventListener('click', () => {
+      document.getElementById('inputTitle').value = config.title;
+      document.getElementById('inputLeftName').value = config.leftName;
+      document.getElementById('inputRightName').value = config.rightName;
+      // Extract YYYY-MM-DDTHH:MM for datetime-local input
+      document.getElementById('inputDateTime').value = config.targetIso.slice(0, 16);
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+
+    function closeModal() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+
+    closeSettingsBtn.addEventListener('click', closeModal);
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeModal();
+    });
+
+    settingsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawDate = document.getElementById('inputDateTime').value;
+      const formattedIso = rawDate ? `${rawDate}:00+05:00` : DEFAULT_CONFIG.targetIso;
+
+      saveConfig({
+        ...config,
+        title: document.getElementById('inputTitle').value.trim() || DEFAULT_CONFIG.title,
+        leftName: document.getElementById('inputLeftName').value.trim() || DEFAULT_CONFIG.leftName,
+        rightName: document.getElementById('inputRightName').value.trim() || DEFAULT_CONFIG.rightName,
+        targetIso: formattedIso
+      });
+      closeModal();
+      burstHearts(6);
+    });
+
+    resetDefaultBtn.addEventListener('click', () => {
+      localStorage.removeItem('reunion_timer_config_v2');
+      saveConfig({ ...DEFAULT_CONFIG });
+      closeModal();
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      applyConfigToUI();
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    });
+  </script>
+</body>
+</html>
