@@ -191,11 +191,11 @@
 </head>
 <body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
 
-  <!-- Top Controls (Settings & Audio/Theme Vibe) -->
+  <!-- Top Controls (Status & Customize) -->
   <div class="w-full max-w-2xl flex justify-between items-center mb-4">
-    <div class="inline-flex items-center gap-2 bg-white/90 px-3.5 py-1.5 rounded-full border-2 border-[#7A5C58] shadow-sm">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#FF8FAB] animate-ping"></span>
-      <span class="font-pixel text-xs tracking-wide text-[#5C4742]">LONG DISTANCE COUNTDOWN</span>
+    <div id="syncBadge" class="inline-flex items-center gap-2 bg-white/90 px-3.5 py-1.5 rounded-full border-2 border-[#7A5C58] shadow-sm" title="Connected">
+      <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-[#FF8FAB] animate-ping"></span>
+      <span id="syncText" class="font-pixel text-xs tracking-wide text-[#5C4742]">LONG DISTANCE COUNTDOWN</span>
     </div>
 
     <button id="openSettingsBtn" aria-label="Customize Countdown" title="Customize Countdown"
@@ -475,7 +475,7 @@
 
     <!-- Interactive Love Note & Send Heart Section -->
     <section class="bg-[#FFF9F2] border-2 border-dashed border-[#D4A3A9] rounded-2xl p-4 text-center">
-      <p id="loveNoteText" class="text-sm sm:text-base font-semibold text-[#5C4742] italic mb-3 min-h-[2.5rem] flex items-center justify-center">
+      <p id="loveNoteText" class="text-sm sm:text-base font-semibold text-[#5C4742] italic mb-3 min-h-[2.5rem] flex items-center justify-center whitespace-pre-wrap">
         "Every second that ticks by brings me one step closer to holding your hand."
       </p>
       
@@ -537,6 +537,12 @@
             class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]" />
         </div>
 
+        <div>
+          <label class="block font-bold text-[#5C4742] mb-1">Custom Love Note (leave blank for rotating notes)</label>
+          <textarea id="inputCustomNote" rows="2" maxlength="220" placeholder="Write a sweet shared message for both of you..."
+            class="w-full px-3 py-2 rounded-xl border-2 border-[#7A5C58] bg-[#FFF9F2] focus:outline-none focus:border-[#FF8FAB]"></textarea>
+        </div>
+
         <div class="flex items-center justify-between pt-2 gap-2">
           <button type="button" id="resetDefaultBtn"
             class="pixel-button bg-[#FFF3B0] hover:bg-[#ffec8a] px-3 py-2 text-xs font-pixel text-[#5C4742]">
@@ -551,9 +557,27 @@
     </div>
   </div>
 
+  <!-- Firebase SDK (Realtime Database Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
     /**
-     * Default configuration targeting:
+     * 1. PASTE YOUR FIREBASE CONFIG BELOW TO ENABLE LIVE TWO-WAY SYNC
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAC8CY3taalBgtO6ynPZyXyv-xp3AQr7LQ",
+	  authDomain: "our--countdown.firebaseapp.com",
+	  databaseURL: "https://our--countdown-default-rtdb.europe-west1.firebasedatabase.app",
+	  projectId: "our--countdown",
+	  storageBucket: "our--countdown.firebasestorage.app",
+	  messagingSenderId: "105669156838",
+	  appId: "1:105669156838:web:c0fd89acfd891478e98027",
+	  measurementId: "G-ETFVVJZK0V"
+    };
+
+    /**
+     * 2. Default configuration targeting:
      * March 1, 2027 at 04:45:00 AM GMT+5
      */
     const DEFAULT_CONFIG = {
@@ -563,10 +587,14 @@
       // ISO string with +05:00 offset for exact GMT+5 calculation
       targetIso: "2027-03-01T04:45:00+05:00",
       // Reference start point so the progress bar shows meaningful progress
-      startIso: "2026-12-01T00:00:00+05:00"
+      startIso: "2026-12-01T00:00:00+05:00",
+      // Shared custom note (if empty, rotates through LOVE_NOTES)
+      customNote: ""
     };
 
     const LOVE_NOTES = [
+      "\"Jaldii Jaldiiii\"",
+      "\"The mostest\"",
       "\"Every second that ticks by brings me one step closer to holding your hand.\"",
       "\"Distance means so little when someone means so much. Can't wait to see your smile!\"",
       "\"Counting down every heartbeat until I finally get to hug you! ✈️\"",
@@ -579,6 +607,10 @@
     let currentNoteIndex = 0;
     let hugCount = parseInt(localStorage.getItem('reunion_hug_count') || '0', 10);
     let hasCelebrated = false;
+
+    // Firebase state
+    let dbRef = null;
+    let isFirebaseSynced = false;
 
     // DOM Elements
     const daysEl = document.getElementById('daysVal');
@@ -597,6 +629,8 @@
     const celebrationBannerEl = document.getElementById('celebrationBanner');
     const loveNoteTextEl = document.getElementById('loveNoteText');
     const hugCountEl = document.getElementById('hugCount');
+    const syncDotEl = document.getElementById('syncDot');
+    const syncTextEl = document.getElementById('syncText');
 
     // Load saved settings from localStorage or fall back to defaults
     function loadConfig() {
@@ -611,7 +645,7 @@
       return { ...DEFAULT_CONFIG };
     }
 
-    function saveConfig(newConfig) {
+    function saveConfig(newConfig, pushToCloud = true) {
       config = newConfig;
       try {
         localStorage.setItem('reunion_timer_config_v2', JSON.stringify(config));
@@ -620,6 +654,45 @@
       }
       applyConfigToUI();
       updateTimer();
+
+      if (pushToCloud && isFirebaseSynced && dbRef) {
+        dbRef.set({
+          ...config,
+          hugCount
+        }).catch((err) => console.error("Firebase save error:", err));
+      }
+    }
+
+    function initFirebase() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) {
+        return;
+      }
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        dbRef = firebase.database().ref('reunionData');
+
+        dbRef.on('value', (snapshot) => {
+          const remote = snapshot.val();
+          if (remote) {
+            const { hugCount: remoteHugs, ...remoteConfig } = remote;
+            if (typeof remoteHugs === 'number') {
+              hugCount = remoteHugs;
+              try { localStorage.setItem('reunion_hug_count', String(hugCount)); } catch (e) {}
+            }
+            saveConfig({ ...DEFAULT_CONFIG, ...remoteConfig }, false);
+          } else {
+            // Seed database on first connect
+            dbRef.set({ ...config, hugCount });
+          }
+
+          isFirebaseSynced = true;
+          syncDotEl.classList.remove('bg-[#FF8FAB]');
+          syncDotEl.classList.add('bg-[#52B788]');
+          syncTextEl.textContent = "LIVE SYNCED 💕";
+        });
+      } catch (err) {
+        console.warn("Firebase initialization failed, falling back to local mode:", err);
+      }
     }
 
     function applyConfigToUI() {
@@ -627,6 +700,12 @@
       leftNameTagEl.textContent = config.leftName || "me";
       rightNameTagEl.textContent = config.rightName || "you";
       hugCountEl.textContent = hugCount;
+
+      if (config.customNote && config.customNote.trim().length > 0) {
+        loveNoteTextEl.textContent = config.customNote;
+      } else {
+        loveNoteTextEl.textContent = LOVE_NOTES[currentNoteIndex];
+      }
     }
 
     function padZero(num) {
@@ -731,6 +810,10 @@
         localStorage.setItem('reunion_hug_count', String(hugCount));
       } catch (err) {}
 
+      if (isFirebaseSynced && dbRef) {
+        dbRef.child('hugCount').set(hugCount).catch(console.error);
+      }
+
       const rect = e.currentTarget.getBoundingClientRect();
       burstHearts(10, rect.left + rect.width / 2, rect.top);
     });
@@ -758,6 +841,7 @@
       document.getElementById('inputRightName').value = config.rightName;
       // Extract YYYY-MM-DDTHH:MM for datetime-local input
       document.getElementById('inputDateTime').value = config.targetIso.slice(0, 16);
+      document.getElementById('inputCustomNote').value = config.customNote || "";
       settingsModal.classList.remove('hidden');
       settingsModal.classList.add('flex');
     });
@@ -782,15 +866,16 @@
         title: document.getElementById('inputTitle').value.trim() || DEFAULT_CONFIG.title,
         leftName: document.getElementById('inputLeftName').value.trim() || DEFAULT_CONFIG.leftName,
         rightName: document.getElementById('inputRightName').value.trim() || DEFAULT_CONFIG.rightName,
-        targetIso: formattedIso
-      });
+        targetIso: formattedIso,
+        customNote: document.getElementById('inputCustomNote').value.trim()
+      }, true);
       closeModal();
       burstHearts(6);
     });
 
     resetDefaultBtn.addEventListener('click', () => {
       localStorage.removeItem('reunion_timer_config_v2');
-      saveConfig({ ...DEFAULT_CONFIG });
+      saveConfig({ ...DEFAULT_CONFIG }, true);
       closeModal();
     });
 
@@ -798,6 +883,7 @@
     window.addEventListener('load', () => {
       applyConfigToUI();
       updateTimer();
+      initFirebase();
       setInterval(updateTimer, 1000);
     });
   </script>
